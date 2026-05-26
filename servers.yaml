@@ -1,0 +1,78 @@
+# 服务器配置文件
+# 在此添加你需要连接的远程服务器
+
+# 默认连接服务器（当命令行未指定 --server 时使用）
+default_server: myserver
+
+servers:
+  # ─── 示例 1：SSH 密码直连 ────────────────────────────
+  myserver:
+    name: 我的服务器
+    description: 示例服务器（密码直连）
+    host: 192.168.1.100
+    port: 22
+    user: root
+    password: your_password_here
+
+  # ─── 示例 2：SSH 密钥直连 ────────────────────────────
+  mycloud:
+    name: 我的云服务器
+    description: 云服务器（密钥认证）
+    host: 1.2.3.4
+    port: 22
+    user: ubuntu
+    key_file: ~/.ssh/id_rsa
+    # 如果有 docker: true，则可以使用 docker-* 系列命令
+    docker: true
+
+  # ─── 示例 3：frp STCP 隧道 ────────────────────────────
+  # 适用于服务器在 NAT/防火墙后面，需要通过 frp 访问的情况
+  my-nas:
+    name: 我的 NAS
+    description: 通过 frp STCP 隧道连接
+    connection_type: frp_stcp
+    host: 127.0.0.1
+    port: 22222
+    user: admin
+    password: your_password_here
+    # frp visitor 配置文件路径（本地）
+    frp_config: /path/to/frpc_visitor.toml
+    # frpc 可执行文件路径
+    frpc_bin: /usr/local/bin/frpc
+
+  # ─── 示例 4：带 fallback 线路 ─────────────────────────
+  # 主线路不通时自动尝试备用线路
+  my-server-hk:
+    name: 我的服务器(备用线路)
+    description: 通过香港 frp STCP 隧道连接
+    connection_type: frp_stcp
+    host: 127.0.0.1
+    port: 22223
+    user: admin
+    password: your_password_here
+    frp_config: /path/to/frpc_visitor_hk.toml
+    frpc_bin: /usr/local/bin/frpc
+
+  # 在主配置中设置 fallback
+  my-server-main:
+    name: 我的服务器(主线路)
+    description: 通过广州 frp STCP 隧道连接
+    connection_type: frp_stcp
+    host: 127.0.0.1
+    port: 22222
+    user: admin
+    password: your_password_here
+    frp_config: /path/to/frpc_visitor.toml
+    frpc_bin: /usr/local/bin/frpc
+    # 主线路失败时自动切换到备用线路（可链式回退）
+    fallback: my-server-hk
+
+  # ─── 示例 5：SFTP 路径映射 ────────────────────────────
+  # 某些 NAS 的 SFTP 会映射用户目录，如 /home/user → /home
+  my-nas:
+    name: 我的 NAS
+    host: 192.168.0.100
+    port: 22
+    user: admin
+    password: your_password_here
+    sftp_home_map: /volume1/homes/admin
